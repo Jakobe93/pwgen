@@ -1,0 +1,30 @@
+name: Release
+
+# Every push to main rebuilds pwgen.html and puts it on the Releases page under the
+# version in VERSION (e.g. v1.1.0). Same version again = the file is replaced.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: python3 build.py
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="v$(tr -d ' \r\n' < VERSION)"
+          if gh release view "$v" >/dev/null 2>&1; then
+            gh release upload "$v" pwgen.html --clobber
+          else
+            gh release create "$v" pwgen.html --target "$GITHUB_SHA" --title "pwgen ${v#v}" \
+              --notes "**Download:** pwgen.html below. Double-click it to run in your browser, fully offline. Nothing is sent anywhere. New in 1.1: presets (e.g. Bank: no symbols) and making many passwords at once."
+          fi

@@ -327,6 +327,9 @@ i.cs{font-style:normal;color:#ffc46b}
 .ctl .nx-num{width:1.8rem;text-align:right;font-weight:700;font-size:1.15rem}
 .nx-chips{flex-wrap:wrap}
 .nx-chip{height:1.85rem;padding:0 .6rem;font-size:.75rem}
+.pre{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.pre .nx-chip.add{border-style:dashed}
+.prein{height:1.85rem;width:9rem;padding:0 .55rem;font:inherit;font-size:.8rem;background:var(--nx-bg-input,#0b0e14);color:inherit;border:1px solid var(--nx-cyan);border-radius:var(--nx-r-sm,4px);outline:none}
 .foot{display:flex;align-items:center;gap:.9rem;padding:.55rem .8rem;border-top:1px solid var(--nx-line2);background:var(--nx-plate);font-weight:700;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--nx-txt)}
 .foot .nx-hi{gap:.35rem}
 .foot .nx-hk{height:1.3rem;min-width:1.3rem;font-size:.7rem}
@@ -417,6 +420,13 @@ const ic=(n,s=18)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24
 const DEF={mode:'pw',len:20,up:true,lo:true,dg:true,sy:true,amb:false,words:5,sep:'-',cap:true,num:true,pin:6,count:1,syms:'!@#$%^&*-_=+?.:;~'};
 let g=Object.assign({},DEF);
 try{Object.assign(g,JSON.parse(localStorage.getItem('nxt-gen.prefs')||'{}'))}catch(e){}
+/* presets: everything but "how many", kept in this browser only */
+const PKEYS=Object.keys(DEF).filter(k=>k!=='count');
+let presets=[];try{presets=JSON.parse(localStorage.getItem('nxt-gen.presets')||'[]').filter(p=>p&&p.name&&p.o)}catch(e){}
+const savePresets=()=>{try{localStorage.setItem('nxt-gen.presets',JSON.stringify(presets))}catch(e){}};
+const pick=()=>Object.fromEntries(PKEYS.map(k=>[k,g[k]]));
+const same=o=>PKEYS.every(k=>o[k]===g[k]);
+let naming=false;
 try{if(localStorage.getItem('nxt-gen.reduce')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.classList.add('nx-reduce')}catch(e){}
 const save=()=>{try{localStorage.setItem('nxt-gen.prefs',JSON.stringify(g))}catch(e){}};
 let out='',hist=[],batch=[];
@@ -463,6 +473,7 @@ function paint(){
   const b=bits(),sc=b<28?0:b<36?1:b<60?2:b<80?3:4;
   $('#str').className='str s'+sc;
   $('#str').innerHTML=`<div class="segs">${[0,1,2,3,4].map(i=>`<i class="${i<=sc?'f':''}"></i>`).join('')}</div><b>${LBL[sc]}</b><span>${b} bits · ${crack(b)}</span>`;
+  document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',!!presets[+b.dataset.p]&&same(presets[+b.dataset.p].o)));
   $('#hcount').textContent=hist.length;
   $('#hist').innerHTML=hist.length?hist.map((h,i)=>`<button data-h="${i}" title="Copy">${ic('copy',14)}<span>${esc(h)}</span></button>`).join(''):'<div class="nx-empty">None yet</div>';
 }
@@ -476,7 +487,11 @@ function controls(){
   else if(g.mode==='phrase')h=slider('words',3,10,g.words,'Words')+`<div class="nx-chips">${[['-','-'],['.','.'],['_','_'],[' ','Space']].map(([v,l])=>`<button class="nx-chip ${g.sep===v?'on':''}" data-sep="${esc(v)}">${l}</button>`).join('')}${chip('cap','Capitals')}${chip('num','Number')}</div>`;
   else h=slider('pin',4,12,g.pin,'Digits');
   h+=`<div class="ctl"><label>How many</label><span class="nx-btns">${[1,5,10,25,50].map(n=>`<button class="nx-btn sm ${g.count===n?'on':''}" data-count="${n}">${n}</button>`).join('')}</span></div>`;
-  $('#opts').innerHTML=`<div style="display:flex;flex-direction:column;gap:.5rem">${h}</div>`;
+  const pre=presets.map((p,i)=>`<button class="nx-chip ${same(p.o)?'on':''}" data-p="${i}" title="Right-click to delete">${esc(p.name)}</button>`).join('')
+    +(naming?`<input class="prein" id="prename" maxlength="24" placeholder="Name, e.g. Bank" autocomplete="off"><button class="nx-go sm" id="presave">Save</button><button class="nx-btn sm" id="precancel">Cancel</button>`
+            :`<button class="nx-chip add" id="preadd" title="Save these settings under a name">+ Save preset</button>`);
+  $('#opts').innerHTML=`<div style="display:flex;flex-direction:column;gap:.5rem"><div class="pre">${pre}</div>${h}</div>`;
+  if(naming)$('#prename').focus();
 }
 
 let msgT=null;
@@ -499,6 +514,10 @@ document.addEventListener('click',e=>{
   if(b.id==='out')return copy(out);
   if(b.id==='copyall')return copy(batch.join('\r\n'),`Copied ${batch.length}, one per line`);
   if(b.id==='newset')return regen();
+  if(b.id==='preadd'){naming=true;return controls()}
+  if(b.id==='precancel'){naming=false;return controls()}
+  if(b.id==='presave')return savePreset();
+  if(b.dataset.p!==undefined){Object.assign(g,presets[+b.dataset.p].o);save();controls();return regen()}
   if(b.id==='symreset'){g.syms=DEF.syms;save();controls();return regen()}
   if(b.dataset.b!==undefined){copy(batch[+b.dataset.b]);b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),1000);return}
   if(b.dataset.count){g.count=+b.dataset.count;save();controls();return regen()}
@@ -506,6 +525,14 @@ document.addEventListener('click',e=>{
   else if(b.dataset.t){const k=b.dataset.t;g[k]=!g[k];if(['up','lo','dg','sy'].every(x=>!g[x]))g.lo=true;save();controls();regen()}
   else if(b.dataset.sep!==undefined){g.sep=b.dataset.sep;save();controls();regen()}
   else if(b.dataset.h!==undefined)copy(hist[+b.dataset.h]);
+});
+function savePreset(){
+  const n=($('#prename').value||'').trim().slice(0,24);if(!n)return $('#prename').focus();
+  presets=presets.filter(p=>p.name!==n);presets.push({name:n,o:pick()});savePresets();naming=false;controls();msg('Preset saved','ok');
+}
+document.addEventListener('contextmenu',e=>{
+  const b=e.target.closest&&e.target.closest('[data-p]');if(!b)return;e.preventDefault();
+  const p=presets[+b.dataset.p];if(!p)return;presets.splice(+b.dataset.p,1);savePresets();controls();msg(`Deleted ${p.name}`);
 });
 document.addEventListener('input',e=>{
   const t=e.target;
@@ -516,6 +543,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.type==='range'){save();hist.unshift(out);hist=hist.slice(0,8);paint()}});
 addEventListener('keydown',e=>{
+  if(e.target.id==='prename'){if(e.key==='Enter')savePreset();else if(e.key==='Escape'){naming=false;controls()}return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const onBtn=e.target.closest&&e.target.closest('button,summary,input');
   if(e.key===' '&&!onBtn){e.preventDefault();regen()}
