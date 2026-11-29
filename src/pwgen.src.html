@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NXT Password Generator</title>
+<style>
+/*@@KIT@@*/
+</style>
+<style>
+/* VOICE: a small tool from the nxt- kit, quiet and exact
+   IDEA: a key cap on a dark plate: one result, one press
+   PICTURE: the password itself, large, coloured by character class
+   COLOUR and TYPE: nxt-ui tokens, Rajdhani, monospace only for the password
+   LAYOUT: one compact card, centred; controls as chips */
+html{font-size:15px;height:100%}
+body{margin:0;min-height:100%;display:flex;align-items:center;justify-content:center;padding:1.2rem;box-sizing:border-box;color:#fff;
+  background:radial-gradient(110% 75% at 12% -15%,#36455e 0%,rgba(54,69,94,0) 58%),radial-gradient(80% 60% at 105% 115%,#2a2f3e 0%,rgba(42,47,62,0) 62%),linear-gradient(180deg,#1a2130 0%,#0d1016 100%) fixed}
+svg.i{flex:none;display:block}
+.card{width:27rem;max-width:100%;animation:nxUp .38s cubic-bezier(.2,.8,.2,1) both}
+.nx-reduce .card{animation:nxFade .16s ease-out both}
+.hd{display:flex;align-items:center;gap:.6rem;padding:.7rem .8rem;background:var(--nx-head);border-bottom:1px solid var(--nx-line2)}
+.hd h1{flex:1;margin:0;font-weight:700;font-size:1.25rem;letter-spacing:.06em;text-transform:uppercase;line-height:1}
+.hd h1 small{display:block;margin-top:.2rem;font-size:.66rem;letter-spacing:.14em;color:var(--nx-faint)}
+.nx-btns .nx-btn{padding:0 .65rem}
+.bd{display:flex;flex-direction:column;gap:.6rem;padding:.8rem}
+.out{display:flex;align-items:center;gap:.4rem;min-height:4.4rem;padding:.6rem .5rem .6rem .8rem;background:var(--nx-slot-bg);border:1px solid var(--nx-line2);border-radius:var(--nx-r);cursor:pointer;transition:border-color .12s}
+.out:hover{border-color:var(--nx-act-line)}
+.out.flash{border-color:var(--nx-go-line)}
+#pw{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:1.3rem;line-height:1.35;letter-spacing:.03em;overflow-wrap:anywhere;user-select:all;color:#f2f6fb}
+#pw.phrase{font-family:var(--nx-font);font-weight:600;font-size:1.45rem;letter-spacing:.02em}
+#pw.pin{font-size:1.9rem;letter-spacing:.22em}
+i.cd{font-style:normal;color:var(--nx-cyan-t)}
+i.cs{font-style:normal;color:#ffc46b}
+.ib{flex:none;width:2.3rem;height:2.3rem;display:flex;align-items:center;justify-content:center;border-radius:.2rem;color:var(--nx-label);border:1px solid transparent;transition:color .12s,background .12s,border-color .12s}
+.ib:hover{color:#fff;border-color:var(--nx-line);background:var(--nx-plate)}
+.ib.ok{color:var(--nx-good)}
+.str{display:flex;align-items:center;gap:.55rem}
+.segs{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:.18rem}
+.segs i{height:.24rem;background:rgba(255,255,255,.08)}
+.s0,.s1{--sc:var(--nx-red)}.s2{--sc:var(--nx-amber)}.s3{--sc:var(--nx-mint)}.s4{--sc:var(--nx-good)}
+.segs i.f{background:var(--sc)}
+.str b{font-weight:700;font-size:.68rem;letter-spacing:.14em;color:var(--sc);white-space:nowrap}
+.str span{font-weight:700;font-size:.68rem;letter-spacing:.14em;color:var(--nx-faint);white-space:nowrap}
+.ctl{display:flex;align-items:center;gap:.7rem;height:2rem}
+.ctl label{width:4.6rem;flex:none;font-weight:700;font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:var(--nx-label)}
+.ctl .nx-slider{flex:1}
+.ctl .nx-num{width:1.8rem;text-align:right;font-weight:700;font-size:1.15rem}
+.nx-chips{flex-wrap:wrap}
+.nx-chip{height:1.85rem;padding:0 .6rem;font-size:.75rem}
+.foot{display:flex;align-items:center;gap:.9rem;padding:.55rem .8rem;border-top:1px solid var(--nx-line2);background:var(--nx-plate);font-weight:700;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--nx-txt)}
+.foot .nx-hi{gap:.35rem}
+.foot .nx-hk{height:1.3rem;min-width:1.3rem;font-size:.7rem}
+.foot .msg{margin-left:auto;color:var(--nx-faint)}
+.foot .msg.ok{color:#c7ef8f}
+.foot .msg.bad{color:#ff9aa9}
+details{border-top:1px solid var(--nx-line2)}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.5rem;padding:.55rem .8rem;font-weight:700;font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:var(--nx-label)}
+summary::-webkit-details-marker{display:none}
+summary svg{transition:transform .15s}
+details[open] summary svg{transform:rotate(90deg)}
+summary .nx-cnt{margin-left:auto;animation:none}
+.hist{padding:0 .5rem .5rem}
+.hist button{width:100%;display:flex;align-items:center;gap:.5rem;height:2.1rem;padding:0 .4rem;border-radius:.2rem;color:var(--nx-dim);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem;text-align:left}
+.hist button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist button:hover{background:rgba(52,201,232,.1);color:#fff}
+.hist .nx-empty{padding:.6rem;font-size:.72rem}
+.out:focus-visible,.nx-chip:focus-visible,.nx-btn:focus-visible,.ib:focus-visible{outline:2px solid var(--nx-cyan);outline-offset:2px}
+[hidden]{display:none !important}
+/* batches */
+.batch{display:flex;flex-direction:column;gap:.45rem}
+.blist{max-height:15.5rem;overflow-y:auto;background:var(--nx-slot-bg);border:1px solid var(--nx-line2);border-radius:var(--nx-r);padding:.25rem}
+.brow{width:100%;display:flex;align-items:center;gap:.6rem;height:2.15rem;padding:0 .5rem;border-radius:.2rem;text-align:left}
+.brow:hover{background:rgba(52,201,232,.1)}
+.brow .n{width:1.3rem;text-align:right;font-weight:700;font-size:.75rem;color:var(--nx-faint);font-variant-numeric:tabular-nums}
+.brow .v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92rem;color:#f2f6fb}
+.brow.phrase .v{font-family:var(--nx-font);font-weight:600;font-size:1.02rem}
+.brow svg{color:var(--nx-faint)}
+.brow:hover svg{color:#fff}
+.brow.ok svg{color:var(--nx-good)}
+.bacts{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.bacts button{height:2.2rem;justify-content:center}
+.ctl .nx-btns .nx-btn{padding:0 .55rem;height:1.85rem;font-size:.75rem}
+.symin{flex:1;height:1.9rem;padding:0 .55rem;background:var(--nx-slot-bg);border:1px solid var(--nx-line);border-radius:var(--nx-r);color:#fff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem;letter-spacing:.08em;outline:none}
+.symin:focus{border-color:var(--nx-act-line)}
+/* installed app window */
+.drag{display:none}
+body.app{align-items:flex-start;padding:2.6rem .9rem .9rem;background:#10131b}
+body.app .drag{display:block;position:fixed;top:0;left:0;right:0;height:2.3rem;-webkit-app-region:drag;app-region:drag}
+body.app .card{width:100%}
+body.app button,body.app .out,body.app input,body.app summary{-webkit-app-region:no-drag;app-region:no-drag}
+.inst{display:none}
+.inst.on{display:flex}
+@media (max-width:420px){html{font-size:14px}.foot .nx-hi{display:none}.foot .msg{margin-left:0}}
+</style>
+</head>
+<body class="nx-ui">
+<div class="drag"></div>
+<main class="card nx-panel">
+  <header class="hd">
+    <h1>Generator<small>Crypto-secure random</small></h1>
+    <span class="nx-btns" id="modes"></span>
+  </header>
+  <section class="bd">
+    <div class="out" id="out" tabindex="0" title="Click to copy">
+      <div id="pw"></div>
+      <button class="ib" id="copy" title="Copy (C)"></button>
+      <button class="ib" id="again" title="New one (Space)"></button>
+    </div>
+    <div class="batch" id="batch" hidden>
+      <div class="blist" id="blist"></div>
+      <div class="bacts"><button class="nx-go sm" id="copyall"></button><button class="nx-btn sm" id="newset"></button></div>
+    </div>
+    <div class="str" id="str"></div>
+    <div id="opts"></div>
+  </section>
+  <details id="recent"><summary><span id="chev"></span>Recent<span class="nx-cnt" id="hcount">0</span></summary><div class="hist" id="hist"></div></details>
+  <footer class="foot">
+    <span class="nx-hi"><span class="nx-hk">SPACE</span>New</span>
+    <span class="nx-hi"><span class="nx-hk">C</span>Copy</span>
+    <span class="msg" id="msg">Nothing is stored</span>
+    <button class="nx-go sm inst" id="install" title="Install as a desktop app">Install app</button>
+  </footer>
+</main>
+<script>
+{
+const WORDS='@@WORDS@@'.split(' ');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P={
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/>',
+  again:'<path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5v5h-5"/>',
+  check:'<path d="M20 6.5L9 17.5l-5-5"/>',
+  chev:'<path d="M9 6l6 6-6 6"/>'
+};
+const ic=(n,s=18)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+
+const DEF={mode:'pw',len:20,up:true,lo:true,dg:true,sy:true,amb:false,words:5,sep:'-',cap:true,num:true,pin:6,count:1,syms:'!@#$%^&*-_=+?.:;~'};
+let g=Object.assign({},DEF);
+try{Object.assign(g,JSON.parse(localStorage.getItem('nxt-gen.prefs')||'{}'))}catch(e){}
+try{if(localStorage.getItem('nxt-gen.reduce')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.classList.add('nx-reduce')}catch(e){}
+const save=()=>{try{localStorage.setItem('nxt-gen.prefs',JSON.stringify(g))}catch(e){}};
+let out='',hist=[],batch=[];
+
+function randInt(n){const lim=Math.floor(0x100000000/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n}
+const SETS={up:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',lo:'abcdefghijklmnopqrstuvwxyz',dg:'0123456789',sy:'!@#$%^&*-_=+?.:;~'};
+const symset=()=>[...new Set([...(g.syms||'')].filter(c=>/[^A-Za-z0-9\s]/.test(c)))].join('');
+function sets(){const s=['up','lo','dg','sy'].map(k=>k==='sy'?(g.sy?symset():''):g[k]?(g.amb?SETS[k].replace(/[Il1O0o]/g,''):SETS[k]):'').filter(Boolean);return s.length?s:[SETS.lo]}
+function make(){
+  if(g.mode==='pin'){let s='';for(let i=0;i<g.pin;i++)s+=randInt(10);return s}
+  if(g.mode==='phrase'){const w=[];for(let i=0;i<g.words;i++){let x=WORDS[randInt(WORDS.length)];if(g.cap)x=x[0].toUpperCase()+x.slice(1);w.push(x)}
+    if(g.num){const i=randInt(w.length);w[i]+=randInt(10)}return w.join(g.sep)}
+  const ss=sets(),all=ss.join(''),len=Math.max(g.len,ss.length);
+  for(;;){let s='';for(let i=0;i<len;i++)s+=all[randInt(all.length)];if(ss.every(t=>[...s].some(c=>t.includes(c))))return s}
+}
+function bits(){
+  if(g.mode==='pin')return Math.round(g.pin*Math.log2(10));
+  if(g.mode==='phrase')return Math.round(g.words*Math.log2(WORDS.length)+(g.num?Math.log2(10*g.words):0));
+  return Math.round(g.len*Math.log2(sets().join('').length));
+}
+function crack(b){
+  const s=Math.pow(2,b-1)/1e10; // offline guessing at 10 billion a second
+  if(s<1)return 'instantly';if(s<3600)return Math.max(1,Math.round(s/60))+' min';if(s<86400)return Math.round(s/3600)+' hours';
+  const y=s/31557600;if(y<1)return Math.round(s/86400)+' days';if(y<1e3)return Math.round(y)+' years';if(y<1e6)return Math.round(y/1e3)+'K years';if(y<1e9)return Math.round(y/1e6)+'M years';return 'centuries+';
+}
+const LBL=['Very weak','Weak','Fair','Strong','Excellent'];
+const colour=s=>esc(s).replace(/(&[a-z#0-9]+;)|(\d)|([^A-Za-z0-9\s])/g,(m,e,d,y)=>e?`<i class="cs">${e}</i>`:d?`<i class="cd">${d}</i>`:`<i class="cs">${y}</i>`);
+
+function regen(keep){
+  out=make();
+  batch=g.count>1?Array.from({length:g.count},make):[];
+  if(!keep&&g.count<=1){hist.unshift(out);hist=hist.slice(0,8)}
+  paint();
+}
+function paint(){
+  const many=g.count>1;
+  $('#out').hidden=many;$('#batch').hidden=!many;
+  if(many){
+    $('#blist').innerHTML=batch.map((x,i)=>`<button class="brow ${g.mode==='phrase'?'phrase':''}" data-b="${i}" title="Copy"><span class="n">${i+1}</span><span class="v">${g.mode==='pin'?esc(x):colour(x)}</span>${ic('copy',15)}</button>`).join('');
+    $('#copyall').innerHTML=`${ic('copy',15)}Copy all ${g.count}`;$('#newset').innerHTML=`${ic('again',15)}New set`;
+  }
+  const pw=$('#pw');pw.className=g.mode==='pw'?'':g.mode;
+  pw.innerHTML=g.mode==='pin'?esc(out):colour(out);
+  const b=bits(),sc=b<28?0:b<36?1:b<60?2:b<80?3:4;
+  $('#str').className='str s'+sc;
+  $('#str').innerHTML=`<div class="segs">${[0,1,2,3,4].map(i=>`<i class="${i<=sc?'f':''}"></i>`).join('')}</div><b>${LBL[sc]}</b><span>${b} bits · ${crack(b)}</span>`;
+  $('#hcount').textContent=hist.length;
+  $('#hist').innerHTML=hist.length?hist.map((h,i)=>`<button data-h="${i}" title="Copy">${ic('copy',14)}<span>${esc(h)}</span></button>`).join(''):'<div class="nx-empty">None yet</div>';
+}
+function controls(){
+  $('#modes').innerHTML=[['pw','Password'],['phrase','Phrase'],['pin','PIN']].map(([k,l])=>`<button class="nx-btn sm ${g.mode===k?'on':''}" data-mode="${k}">${l}</button>`).join('');
+  const slider=(id,min,max,val,label)=>`<div class="ctl"><label for="${id}">${label}</label><input type="range" class="nx-slider" id="${id}" min="${min}" max="${max}" value="${val}" style="--pct:${(val-min)/(max-min)*100}%"><span class="nx-num" id="${id}v">${val}</span></div>`;
+  const chip=(k,l)=>`<button class="nx-chip ${g[k]?'on':''}" data-t="${k}" aria-pressed="${!!g[k]}">${l}</button>`;
+  let h='';
+  if(g.mode==='pw')h=slider('len',8,64,g.len,'Length')+`<div class="nx-chips">${chip('up','Upper')}${chip('lo','Lower')}${chip('dg','0-9')}${chip('sy','Symbols')}${chip('amb','No look-alikes')}</div>`
+    +(g.sy?`<div class="ctl"><label for="syms">Symbols</label><input class="symin" id="syms" value="${esc(g.syms)}" spellcheck="false" autocomplete="off" title="Only these symbols are used. Trim it to what a site allows."><button class="nx-chip" id="symreset" title="Back to the default set">Reset</button></div>`:'');
+  else if(g.mode==='phrase')h=slider('words',3,10,g.words,'Words')+`<div class="nx-chips">${[['-','-'],['.','.'],['_','_'],[' ','Space']].map(([v,l])=>`<button class="nx-chip ${g.sep===v?'on':''}" data-sep="${esc(v)}">${l}</button>`).join('')}${chip('cap','Capitals')}${chip('num','Number')}</div>`;
+  else h=slider('pin',4,12,g.pin,'Digits');
+  h+=`<div class="ctl"><label>How many</label><span class="nx-btns">${[1,5,10,25,50].map(n=>`<button class="nx-btn sm ${g.count===n?'on':''}" data-count="${n}">${n}</button>`).join('')}</span></div>`;
+  $('#opts').innerHTML=`<div style="display:flex;flex-direction:column;gap:.5rem">${h}</div>`;
+}
+
+let msgT=null;
+function msg(t,k=''){const m=$('#msg');m.textContent=t;m.className='msg '+k;clearTimeout(msgT);msgT=setTimeout(()=>{m.textContent='Nothing is stored';m.className='msg'},2600)}
+async function copy(t,what='Copied'){
+  try{await navigator.clipboard.writeText(t)}catch(e){
+    const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();if(!ok)return msg('Copy blocked: select it instead','bad');
+  }
+  msg(what,'ok');
+  const o=$('#out'),c=$('#copy');o.classList.add('flash');c.classList.add('ok');c.innerHTML=ic('check');
+  setTimeout(()=>{o.classList.remove('flash');c.classList.remove('ok');c.innerHTML=ic('copy')},1200);
+}
+
+$('#copy').innerHTML=ic('copy');$('#again').innerHTML=ic('again');$('#chev').innerHTML=ic('chev',14);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,#out');if(!b)return;
+  if(b.id==='copy'){e.stopPropagation();return copy(out)}
+  if(b.id==='again'){e.stopPropagation();return regen()}
+  if(b.id==='out')return copy(out);
+  if(b.id==='copyall')return copy(batch.join('\r\n'),`Copied ${batch.length}, one per line`);
+  if(b.id==='newset')return regen();
+  if(b.id==='symreset'){g.syms=DEF.syms;save();controls();return regen()}
+  if(b.dataset.b!==undefined){copy(batch[+b.dataset.b]);b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),1000);return}
+  if(b.dataset.count){g.count=+b.dataset.count;save();controls();return regen()}
+  if(b.dataset.mode){g.mode=b.dataset.mode;save();controls();regen()}
+  else if(b.dataset.t){const k=b.dataset.t;g[k]=!g[k];if(['up','lo','dg','sy'].every(x=>!g[x]))g.lo=true;save();controls();regen()}
+  else if(b.dataset.sep!==undefined){g.sep=b.dataset.sep;save();controls();regen()}
+  else if(b.dataset.h!==undefined)copy(hist[+b.dataset.h]);
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='syms'){g.syms=t.value;save();return regen(true)}
+  if(t.type!=='range')return;
+  g[t.id]=+t.value;t.style.setProperty('--pct',(t.value-t.min)/(t.max-t.min)*100+'%');$('#'+t.id+'v').textContent=t.value;
+  regen(true);
+});
+document.addEventListener('change',e=>{if(e.target.type==='range'){save();hist.unshift(out);hist=hist.slice(0,8);paint()}});
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const onBtn=e.target.closest&&e.target.closest('button,summary,input');
+  if(e.key===' '&&!onBtn){e.preventDefault();regen()}
+  else if(e.key.toLowerCase()==='c'&&!(e.target.matches&&e.target.matches('input')))g.count>1?copy(batch.join('\r\n'),`Copied ${batch.length}, one per line`):copy(out);
+  else if(e.key==='Enter'&&e.target.id==='out')copy(out);
+});
+controls();regen();
+
+/* ---- desktop app: install button in the browser, icon + window in the app ---- */
+async function drawIcon(){
+  try{await document.fonts.load('700 120px Rajdhani')}catch(e){}
+  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+  const rr=(X,Y,W,H,R)=>{x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()};
+  // plate
+  let gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#26324a');gr.addColorStop(1,'#0d1016');
+  rr(8,8,240,240,52);x.fillStyle=gr;x.fill();
+  x.lineWidth=3;x.strokeStyle='rgba(52,201,232,.55)';x.stroke();
+  // key cap
+  rr(40,64,176,124,22);x.fillStyle='#0b0c11';x.fill();
+  rr(40,58,176,120,22);gr=x.createLinearGradient(0,58,0,178);gr.addColorStop(0,'#232b40');gr.addColorStop(1,'#1a2030');x.fillStyle=gr;x.fill();
+  x.lineWidth=3;x.strokeStyle='#34405a';x.stroke();
+  // legend: a # 9 coloured like the generator
+  x.font='700 92px Rajdhani, "Arial Narrow", Arial, sans-serif';x.textBaseline='middle';x.textAlign='left';
+  const parts=[['a','#f2f6fb'],['#','#ffc46b'],['9','#8fe3f5']];
+  const w=parts.reduce((t,[ch])=>t+x.measureText(ch).width,0)+16;let px=128-w/2;
+  for(const [ch,col] of parts){x.fillStyle=col;x.fillText(ch,px,120);px+=x.measureText(ch).width+8}
+  // strength bar
+  [0,1,2,3,4].forEach(i=>{x.fillStyle='#84cc16';x.fillRect(52+i*31,206,26,8)});
+  return c.toDataURL('image/png');
+}
+(async()=>{
+  if(!(window.claude&&typeof claude.use==='function'))return;
+  let d=null;try{d=await claude.use('desktop')}catch(e){}
+  if(!d)return;
+  if(d.app&&d.window){ // running as the installed app
+    document.body.classList.add('app');
+    drawIcon().then(u=>d.app.dock.setIcon(u)).catch(()=>{});
+    d.window.setOptions({titleBarStyle:'hiddenInset',dragHeight:36,width:470,height:470,minWidth:380,minHeight:400,backgroundColor:'#10131b'}).catch(()=>{});
+    return;
+  }
+  try{
+    if(await d.install.state()!=='available')return;
+    const b=$('#install');b.classList.add('on');
+    b.onclick=async()=>{
+      try{const r=await d.install.request();
+        if(r==='installed'){b.classList.remove('on');msg('Installing','ok')}
+        else if(r==='failed'||r==='unavailable')msg('Install failed','bad');
+      }catch(e){msg('Install failed','bad')}
+    };
+  }catch(e){}
+})();
+}
+</script>
+<!-- Rajdhani: Copyright 2014 Indian Type Foundry, SIL Open Font License 1.1 (nxt-md ui/fonts/Rajdhani-LICENSE.txt). -->
+</body>
+</html>

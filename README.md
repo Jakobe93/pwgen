@@ -1,0 +1,25 @@
+# pwgen: NXT password generator
+
+A small offline password generator in the nxt-ui style. Download **`pwgen.html`** and
+double-click it: it opens in your browser and never touches the internet.
+
+- **Password:** 8 to 64 characters; pick upper, lower, digits and symbols, and edit the
+  symbol list to match what a site allows. "No look-alikes" drops `I l 1 O 0 o`.
+- **Passphrase:** 3 to 10 words from the EFF long word list (7,776 words), with a separator,
+  capitals and a digit.
+- **PIN:** 4 to 12 digits.
+- **Batches:** 1, 5, 10, 25 or 50 at a time; copy one, or *Copy all* (one per line).
+- Strength in bits with a rough crack time, and the last 8 results for this session.
+- Randomness from `crypto.getRandomValues` with rejection sampling (no modulo bias).
+  Nothing is stored except your settings.
+
+Keys: `Space` new one or new set, `C` copy (copy all in batch mode).
+
+## Build
+
+`python3 build.py` turns `src/pwgen.src.html` into the single file `pwgen.html`
+(it inlines `vendor/nxt-ui.css`, the Rajdhani fonts and `assets/eff-words.txt`).
+
+`vendor/` is a copy of `ui/nxt-ui.css` and `ui/fonts/` from **nxt-md**. Rajdhani is under the
+SIL Open Font License (`vendor/fonts/Rajdhani-LICENSE.txt`). The EFF word list is CC BY 3.0 US
+(Electronic Frontier Foundation).
