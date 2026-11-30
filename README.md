@@ -4,6 +4,11 @@ A small offline password generator in the nxt-ui style. Get **`pwgen.html`** fro
 [latest release](../../releases/latest) and double-click it: it opens in your browser and
 never touches the internet.
 
+![pwgen: a 20-character password, the Bank preset making 5 at once, the Wi-Fi preset making a 6-word passphrase](docs/screenshot.png)
+
+<sub>Left to right: a 20-character password; the *Bank* preset (16 characters, no symbols, no look-alikes)
+making 5 at once; the *Wi-Fi* preset making a 6-word passphrase. Everything shown was generated on the spot.</sub>
+
 - **Password:** 8 to 64 characters; pick upper, lower, digits and symbols, and edit the
   symbol list to match what a site allows. "No look-alikes" drops `I l 1 O 0 o`.
 - **Passphrase:** 3 to 10 words from the EFF long word list (7,776 words), with a separator,
